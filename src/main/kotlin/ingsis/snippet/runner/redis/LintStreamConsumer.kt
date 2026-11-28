@@ -59,6 +59,11 @@ class LintStreamConsumer(
     }
 
     private fun process(event: LintRequestEvent) {
+        logger.info(
+            "Consumed lint request from stream lint-request for snippet {} v{}",
+            event.snippetId,
+            event.rulesVersion,
+        )
         val rulesMap = parseRules(event.rules)
         val findings = lintWithRetry(event, rulesMap)
 
@@ -104,7 +109,12 @@ class LintStreamConsumer(
                         ?: event.correlationId,
             ),
         )
-        logger.info("Processed lint for snippet {} with result {} v{}", event.snippetId, status, event.rulesVersion)
+        logger.info(
+            "Published lint result to stream lint-result for snippet {} with result {} v{}",
+            event.snippetId,
+            status,
+            event.rulesVersion,
+        )
     }
 
     private fun parseRules(rulesJson: String): Map<String, Any> =
