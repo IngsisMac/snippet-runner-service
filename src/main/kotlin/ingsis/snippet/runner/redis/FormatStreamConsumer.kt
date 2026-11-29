@@ -58,6 +58,11 @@ class FormatStreamConsumer(
     }
 
     private fun process(event: FormatRequestEvent) {
+        logger.info(
+            "Consumed format request from stream format-request for snippet {} v{}",
+            event.snippetId,
+            event.rulesVersion,
+        )
         val rulesMap = parseRules(event.rules)
         val formatted = formatWithRetry(event, rulesMap)
 
@@ -100,7 +105,12 @@ class FormatStreamConsumer(
                         ?: event.correlationId,
             ),
         )
-        logger.info("Processed format for snippet {} v{} with status {}", event.snippetId, event.rulesVersion, status)
+        logger.info(
+            "Published format result to stream format-result for snippet {} v{} with status {}",
+            event.snippetId,
+            event.rulesVersion,
+            status,
+        )
     }
 
     private fun parseRules(rulesJson: String): Map<String, Any> =
